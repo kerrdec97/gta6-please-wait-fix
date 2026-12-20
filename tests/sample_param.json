@@ -1,0 +1,16 @@
+{
+  "applicationCategoryType": 0,
+  "attribute": 0,
+  "attribute2": 0,
+  "attribute3": 4,
+  "attributePub": 4,
+  "contentId": "EP0000-PPSA00000_00-SAMPLE0000000000",
+  "contentVersion": "01.000.000",
+  "localizedParameters": {
+    "defaultLanguage": "en-US",
+    "en-US": {
+      "titleName": "Made-up sample for the tests"
+    }
+  },
+  "titleId": "PPSA00000"
+}
