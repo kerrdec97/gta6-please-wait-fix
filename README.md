@@ -25,10 +25,11 @@ You do not need it if the game starts, or if you built your own package with the
 
 ## How to use
 
-1. Close the game.
-2. Send `PPSA01547-please-wait-fix.elf` to the console with your payload sender.
+1. Start from a fresh restart of the PS5. **Do not start the game first:** if it gets stuck on
+   "Please wait..." before the fix is in, the console can crash.
+2. Get your payload loader running as usual and send `PPSA01547-please-wait-fix.elf` with your payload sender.
 3. Wait for the message `GTA VI Please Wait Fix 1.1: PPSA01547 fixed (attributePub 4 -> 6)`.
-4. Restart the PS5.
+4. Restart the PS5 again.
 5. Load your usual payloads (kstuff, ShadowMount Plus and so on) and start the game.
 
 You only do this once. It stays after restarts. If you delete and reinstall the game, do it again.
