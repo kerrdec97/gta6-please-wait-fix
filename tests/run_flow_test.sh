@@ -2,13 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # PC end-to-end test of the payload's file handling (launch copy + home screen copy, backup, checked replace,
 # repeat run, restore, version 1.0 leftovers, bad inputs).
-# usage: sh tests/run_flow_test.sh [param.json]   (default: tests/sample_param.json, a made-up file)
+# usage: [TITLE=PPSAxxxxx] sh tests/run_flow_test.sh [param.json]
+#   default title PPSA01547, default file tests/sample_param.json (a made-up file)
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 ORIG=${1:-$HERE/tests/sample_param.json}
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
-ID=PPSA01547
+ID=${TITLE:-PPSA01547}
 L="$T/system_data/priv/appmeta/$ID/param.json"           # read at game start
 LX="$T/system_data/priv/appmeta/external/$ID/param.json" # same, USB extended storage
 U="$T/user/appmeta/$ID/param.json"                       # home screen copy
@@ -21,7 +22,7 @@ EOF
 build() { # name, extra flags
   name=$1; shift
   gcc -std=gnu11 -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined -I"$HERE/tests/stub" -I"$HERE/src" \
-      -DFS_ROOT="\"$T\"" "$@" -o "$T/$name" "$HERE/src/main.c" "$HERE/src/attrpub_edit.c" "$STUB"
+      -DFS_ROOT="\"$T\"" -DTITLE_ID="\"$ID\"" "$@" -o "$T/$name" "$HERE/src/main.c" "$HERE/src/attrpub_edit.c" "$STUB"
 }
 build fix
 build restore -DRESTORE

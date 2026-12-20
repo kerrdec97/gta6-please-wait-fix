@@ -1,16 +1,23 @@
 # GTA VI "Please wait..." fix
 
-A small one-shot PS5 payload for Grand Theft Auto VI 01.003.001 (`PPSA01547`).
+A small one-shot PS5 payload for Grand Theft Auto VI. There is one build for each title ID:
+
+| Game | Files | Status |
+|---|---|---|
+| `PPSA01547`, version 01.003.001 | `PPSA01547-please-wait-fix.elf`, `PPSA01547-please-wait-fix-restore.elf` | Confirmed working by testing (20 December 2026) |
+| `PPSA38500`, version 01.002.001 | `PPSA38500-please-wait-fix.elf`, `PPSA38500-please-wait-fix-restore.elf` | Same code, not tested on a console yet |
 
 It is for one situation: the game is installed as a package, the backport files sit in
-`/data/homebrew/backports/PPSA01547` (ShadowMount Plus overlay), and the game stays on **"Please wait..."**
+`/data/homebrew/backports/<TITLE_ID>` (ShadowMount Plus overlay), and the game stays on **"Please wait..."**
 forever instead of starting.
 
 The payload changes one number in the console's stored copy of the game's settings
 (`attributePub` 4 -> 6) and keeps a backup. A second payload puts the backup back.
 
-Status: version 1.1 is confirmed working by testing (20 December 2026).
-Version 1.0 was a test build that changed the wrong file; do not use it.
+Use the files that match your game's title ID. The steps below use `PPSA01547`; for the other game, read
+`PPSA38500` wherever it says `PPSA01547`.
+
+Version 1.0 was a test build for `PPSA01547` that changed the wrong file; do not use it.
 
 ## Do you need it?
 
@@ -100,7 +107,7 @@ What is and is not known:
 - That the fix works was confirmed by testing on a console.
 - What each bit of `attributePub` means inside the kernel is not decoded. The value 6 was first used for
   the earlier GTA VI version (`PPSA38500`) by the payload shipped with the community "B4" backport; this
-  project is an independent implementation for `PPSA01547`.
+  project is an independent implementation.
 - The firmware 5.00 limit is taken from that earlier payload's instructions. Below 5.00 the payload changes
   nothing.
 
@@ -112,9 +119,9 @@ Needs the [PS5 payload SDK](https://github.com/ps5-payload-dev/sdk) (v0.50 is wh
 make PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
 ```
 
-This writes `build/PPSA01547-please-wait-fix.elf` and `build/PPSA01547-please-wait-fix-restore.elf`.
+This writes a fix and a restore ELF for each title ID into `build/`.
 
-`make TITLE=PPSAxxxxx` builds the same payload for another title ID. That is untested: nothing here says
+`make TITLES=PPSAxxxxx` builds the same payload for another title ID. That is untested: nothing here says
 another game needs this setting.
 
 ### Tests
