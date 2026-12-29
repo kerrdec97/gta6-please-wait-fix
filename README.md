@@ -26,7 +26,8 @@ Use it only if all of these are true:
 - the game is installed on the console as a package (PKG),
 - the backport files are in `/data/homebrew/backports/PPSA01547`,
 - the game never gets past "Please wait...",
-- your firmware is 5.00 or higher.
+- your firmware is 5.00 to 13.xx. **Do not use it on firmware 14.xx:** the console refuses the changed value there and
+  the game never starts. Version 1.1 and older did not check this; to undo them, send the restore ELF and restart.
 
 You do not need it if the game starts, or if you built your own package with the backport files inside it.
 
@@ -35,7 +36,7 @@ You do not need it if the game starts, or if you built your own package with the
 1. Start from a fresh restart of the PS5. **Do not start the game first:** if it gets stuck on
    "Please wait..." before the fix is in, the console can crash.
 2. Get your payload loader running as usual and send `PPSA01547-please-wait-fix.elf` with your payload sender.
-3. Wait for the message `GTA VI Please Wait Fix 1.1: PPSA01547 fixed (attributePub 4 -> 6)`.
+3. Wait for the message `GTA VI Please Wait Fix 1.2: PPSA01547 fixed (attributePub 4 -> 6)`.
 4. Restart the PS5 again.
 5. Load your usual payloads (kstuff, ShadowMount Plus and so on) and start the game.
 
@@ -47,6 +48,7 @@ You only do this once. It stays after restarts. If you delete and reinstall the 
 | `already fixed` | It was done before. Restart the PS5 if you have not yet. |
 | `is not installed` | `PPSA01547` is not installed as a package on this console. Nothing changed. |
 | `not needed on firmware 4.xx` | Nothing changed. |
+| `not for firmware 14.xx` | Nothing changed. If an older version was used, send the restore ELF. |
 | `cannot change ...` or `unexpected param.json` | The message says whether anything was changed. Please report it. |
 
 ### Undo

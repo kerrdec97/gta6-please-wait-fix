@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 PS5_PAYLOAD_SDK ?= /opt/ps5-payload-sdk
 CC      := $(PS5_PAYLOAD_SDK)/bin/prospero-clang
-VERSION ?= 1.1
+VERSION ?= 1.2
 # One pair of payloads (fix + restore) is built for each title ID listed here.
 TITLES  ?= PPSA01547 PPSA38500
 CFLAGS  := -O2 -Wall -Wextra -std=gnu11 -Isrc -I$(PS5_PAYLOAD_SDK)/target/include

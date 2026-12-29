@@ -38,7 +38,7 @@
 #define WANT_ATTRPUB 6
 #endif
 #ifndef FIX_VERSION
-#define FIX_VERSION "1.1"
+#define FIX_VERSION "1.2"
 #endif
 #ifndef FS_ROOT /* only the PC test sets this */
 #define FS_ROOT ""
@@ -229,6 +229,13 @@ static int run(void) {
     uint32_t fw = kernel_get_fw_version();
     if ((fw >> 24) < 5) {
         notify(NAME ": not needed on firmware 4.xx. Nothing changed.");
+        return 0;
+    }
+    /* Firmware 14 refuses attributePub 6 when param.json has no acSizeInGib, and then the game waits for ever
+     * (seen on 14.23, issue #2). GTA VI has none, so the fix must not be used there. */
+    if ((fw >> 24) >= 0x14) {
+        notify(NAME ": not for firmware 14.xx, where it stops the game. Nothing changed. If an older version of this "
+               "fix was used here, send the restore ELF, then restart the PS5.");
         return 0;
     }
     int changed = 0, launch_seen = 0, launch_changed = 0, old = -1;

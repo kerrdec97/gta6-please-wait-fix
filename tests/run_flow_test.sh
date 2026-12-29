@@ -27,6 +27,8 @@ build() { # name, extra flags
 build fix
 build restore -DRESTORE
 build fix_fw4 -DTEST_FW=0x04510000u
+build fix_fw14 -DTEST_FW=0x14230000u
+build fix_fw13 -DTEST_FW=0x13600000u
 fail() { echo "FAIL: $*"; exit 1; }
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 reset() { rm -rf "$T/system_data" "$T/user"; }
@@ -50,6 +52,19 @@ reset; put "$L"; put "$U"
 "$T/fix_fw4" >/dev/null || fail "fw4 run exit code"
 [ "$(sha "$L")" = "$O" ] && [ "$(sha "$U")" = "$O" ] || fail "fw4 run changed a file"
 [ ! -e "$L$BAK" ] && [ ! -e "$U$BAK" ] || fail "fw4 run made a backup"
+
+# 1b. firmware 14.xx: nothing happens (issue #2); 13.60 is still fixed; restore still works on a changed console
+reset; put "$L"; put "$U"
+"$T/fix_fw14" >/dev/null || fail "fw14 run exit code"
+[ "$(sha "$L")" = "$O" ] && [ "$(sha "$U")" = "$O" ] || fail "fw14 run changed a file"
+[ ! -e "$L$BAK" ] && [ ! -e "$U$BAK" ] || fail "fw14 run made a backup"
+"$T/fix_fw13" >/dev/null || fail "fw13 run exit code"
+is_fixed "$L"; is_fixed "$U"
+"$T/fix_fw14" >/dev/null || fail "fw14 run on a changed console: exit code"
+is_fixed "$L"
+"$T/restore" >/dev/null || fail "restore after fw14 run exit code"
+[ "$(sha "$L")" = "$O" ] && [ "$(sha "$U")" = "$O" ] || fail "restore after fw14 run"
+reset; put "$L"; put "$U"
 
 # 2. restore with no backup
 "$T/restore" >/dev/null && fail "restore without backup returned 0"
