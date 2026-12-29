@@ -234,8 +234,8 @@ static int run(void) {
     /* Firmware 14 refuses attributePub 6 when param.json has no acSizeInGib, and then the game waits for ever
      * (seen on 14.23, issue #2). GTA VI has none, so the fix must not be used there. */
     if ((fw >> 24) >= 0x14) {
-        notify(NAME ": not for firmware 14.xx, where it stops the game. Nothing changed. If an older version of this "
-               "fix was used here, send the restore ELF, then restart the PS5.");
+        notify(NAME ": not for firmware 14.xx, where it stops the game. Nothing changed. If this fix was used on "
+               "this console before, send the restore ELF, then restart the PS5.");
         return 0;
     }
     int changed = 0, launch_seen = 0, launch_changed = 0, old = -1;

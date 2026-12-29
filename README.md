@@ -4,7 +4,7 @@ A small one-shot PS5 payload for Grand Theft Auto VI. There is one build for eac
 
 | Game | Files | Status |
 |---|---|---|
-| `PPSA01547`, version 01.003.001 | `PPSA01547-please-wait-fix.elf`, `PPSA01547-please-wait-fix-restore.elf` | Confirmed working by testing (20 December 2026) |
+| `PPSA01547`, version 01.003.001 | `PPSA01547-please-wait-fix.elf`, `PPSA01547-please-wait-fix-restore.elf` | Version 1.1 confirmed working on a console (20 December 2026). Version 1.2 makes the same change, tested on a PC only |
 | `PPSA38500`, version 01.002.001 | `PPSA38500-please-wait-fix.elf`, `PPSA38500-please-wait-fix-restore.elf` | Same code, not tested on a console yet |
 
 It is for one situation: the game is installed as a package, the backport files sit in
@@ -47,14 +47,17 @@ You only do this once. It stays after restarts. If you delete and reinstall the 
 | `already fixed` | It was done before. Restart the PS5 if you have not yet. |
 | `is not installed` | `PPSA01547` is not installed as a package on this console. Nothing changed. |
 | `not needed on firmware 4.xx` | Nothing changed. |
-| `not for firmware 14.xx` | Nothing changed. If an older version of this fix was used on this console, send the restore ELF. |
-| `no backup found` (restore) | This fix has not changed anything on this console, so there is nothing to put back. |
+| `not for firmware 14.xx` | Nothing changed. If any version of this fix was used on this console before, also on an older firmware, send the restore ELF. |
+| `no backup found` (restore) | There is no backup to put back: this fix changed nothing here, or it was already undone. |
 | `cannot change ...` or `unexpected param.json` | The message says whether anything was changed. Please report it. |
 
 ### Undo
 
 Send `PPSA01547-please-wait-fix-restore.elf`, then restart the PS5. Every file the fix changed goes back to
 its backup. It also undoes the old 1.0 test build.
+
+If the game was updated after the fix, do not use the restore ELF: the backup holds the settings from before the
+update. Change `"attributePub"` back to `4` by FTP instead.
 
 ### Without a payload
 
@@ -69,7 +72,8 @@ The same change by FTP (firmware 5.00 to 13.xx only):
 On firmware 14.23 the changed value has the opposite effect: the console refuses to mount the package and the game
 stays on "Please wait..." (reported with a kernel log in
 [#2](https://github.com/kerrdec97/gta6-please-wait-fix/issues/2)). Version 1.2 changes nothing on any 14.xx firmware
-and shows a message instead. The 14.xx versions before 14.23 have not been tested; they are left alone to be safe.
+and shows a message instead. No other 14.xx version has been tested; they are all
+left alone to be safe.
 
 - Version 1.1 did not check for this. On 14.00 to 14.22 it could change the value. On 14.23 and later it stopped
   without a message and changed nothing, and its restore ELF did the same. Use the 1.2 restore ELF there.
@@ -83,6 +87,9 @@ On such a console the kernel log has these lines when the game is started:
 is_valid_large_package_params() ... Both appSizeInGib and acSizeInGib must be specified.
 mountppfs() ... error=22
 ```
+
+If the log says `Both appSizeInGib and acSizeInGib must be specified`, this fix is not for your firmware, whichever version it is.
+Send the restore ELF and restart the PS5.
 
 ## What it changes
 
@@ -141,14 +148,14 @@ What is and is not known:
 Needs the [PS5 payload SDK](https://github.com/ps5-payload-dev/sdk). Version 1.2 is built with commit
 [`ca939c8`](https://github.com/ps5-payload-dev/sdk/commit/ca939c8d983adfce23df9d58d803695452424e3b). Do not use the
 v0.50 release or older: payloads built with it stop without a message on firmware 14.23 and later. Version 1.1 was
-built with v0.50.
+built with v0.50. The release files are built with clang 18, like the ones GitHub Actions makes.
 
 ```
 make PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
 ```
 
-This writes a fix and a restore ELF for each title ID into `build/`. `make check-elf` checks that they can start on
-firmware 14.23 to 14.42.
+This writes a fix and a restore ELF for each title ID into `build/`. `make check-elf` checks that the SDK
+used knows firmware 14.23, 14.40 and 14.42.
 
 `make TITLES=PPSAxxxxx` builds the same payload for another title ID. That is untested: nothing here says
 another game needs this setting.
