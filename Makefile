@@ -29,7 +29,15 @@ test:
 	$(OUT)/test_edit tests/sample_param.json
 	for t in $(TITLES); do TITLE=$$t sh tests/run_flow_test.sh || exit 1; done
 
+# The SDK's start-up code stops silently on a firmware it does not know. SDK v0.50 does not know 14.23 and later.
+OBJDUMP ?= llvm-objdump-18
+check-elf: all
+	for t in $(TITLES); do for k in fix fix-restore; do for v in 0x14230000 0x14400000 0x14420000; do \
+	    $(OBJDUMP) -d $(OUT)/$$t-please-wait-$$k.elf | grep -q "\$$$$v" || \
+	    { echo "$$t-please-wait-$$k.elf: the SDK used does not know firmware $$v"; exit 1; }; \
+	done; done; done; echo "ELF CHECK: all passed"
+
 clean:
 	rm -rf $(OUT)
 
-.PHONY: all test clean
+.PHONY: all test check-elf clean

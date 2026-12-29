@@ -26,8 +26,7 @@ Use it only if all of these are true:
 - the game is installed on the console as a package (PKG),
 - the backport files are in `/data/homebrew/backports/PPSA01547`,
 - the game never gets past "Please wait...",
-- your firmware is 5.00 to 13.xx. **Do not use it on firmware 14.xx:** the console refuses the changed value there and
-  the game never starts. Version 1.1 and older did not check this; to undo them, send the restore ELF and restart.
+- your firmware is 5.00 to 13.xx. **It is not for firmware 14.xx**, see [Firmware 14](#firmware-14).
 
 You do not need it if the game starts, or if you built your own package with the backport files inside it.
 
@@ -48,7 +47,8 @@ You only do this once. It stays after restarts. If you delete and reinstall the 
 | `already fixed` | It was done before. Restart the PS5 if you have not yet. |
 | `is not installed` | `PPSA01547` is not installed as a package on this console. Nothing changed. |
 | `not needed on firmware 4.xx` | Nothing changed. |
-| `not for firmware 14.xx` | Nothing changed. If an older version was used, send the restore ELF. |
+| `not for firmware 14.xx` | Nothing changed. If an older version of this fix was used on this console, send the restore ELF. |
+| `no backup found` (restore) | This fix has not changed anything on this console, so there is nothing to put back. |
 | `cannot change ...` or `unexpected param.json` | The message says whether anything was changed. Please report it. |
 
 ### Undo
@@ -58,11 +58,31 @@ its backup. It also undoes the old 1.0 test build.
 
 ### Without a payload
 
-The same change by FTP:
+The same change by FTP (firmware 5.00 to 13.xx only):
 
 1. Download `/system_data/priv/appmeta/PPSA01547/param.json` and keep a copy.
 2. Change `"attributePub": 4` to `"attributePub": 6`.
 3. Upload it to the same place and restart the PS5.
+
+### Firmware 14
+
+On firmware 14.23 the changed value has the opposite effect: the console refuses to mount the package and the game
+stays on "Please wait..." (reported with a kernel log in
+[#2](https://github.com/kerrdec97/gta6-please-wait-fix/issues/2)). Version 1.2 changes nothing on any 14.xx firmware
+and shows a message instead. The 14.xx versions before 14.23 have not been tested; they are left alone to be safe.
+
+- Version 1.1 did not check for this. On 14.00 to 14.22 it could change the value. On 14.23 and later it stopped
+  without a message and changed nothing, and its restore ELF did the same. Use the 1.2 restore ELF there.
+- If the value 6 came with a package or was typed in by hand, the restore ELF has no backup to put back. Change
+  `"attributePub": 6` back to `4` in the first and third file listed under [What it changes](#what-it-changes), then
+  restart the PS5 from its menu.
+
+On such a console the kernel log has these lines when the game is started:
+
+```
+is_valid_large_package_params() ... Both appSizeInGib and acSizeInGib must be specified.
+mountppfs() ... error=22
+```
 
 ## What it changes
 
@@ -106,7 +126,10 @@ What is and is not known:
 
 - Where the setting is read from was traced in the system software (SceShellCore 7.61:
   `getAppInfoFromDB` -> `GetAppSysParamFilePath` -> `readJsonFile`).
-- That the fix works was confirmed by testing on a console.
+- That the fix works was confirmed by testing on a console (version 1.1, `PPSA01547`). Version 1.2 makes the same
+  change and has only been tested on a PC so far.
+- Two people with a PS5 Pro on 12.40 reported that the game still does not start
+  ([#1](https://github.com/kerrdec97/gta6-please-wait-fix/issues/1)). The cause is not known yet.
 - What each bit of `attributePub` means inside the kernel is not decoded. The value 6 was first used for
   the earlier GTA VI version (`PPSA38500`) by the payload shipped with the community "B4" backport; this
   project is an independent implementation.
@@ -115,13 +138,17 @@ What is and is not known:
 
 ## Build
 
-Needs the [PS5 payload SDK](https://github.com/ps5-payload-dev/sdk) (v0.50 is what the releases use).
+Needs the [PS5 payload SDK](https://github.com/ps5-payload-dev/sdk). Version 1.2 is built with commit
+[`ca939c8`](https://github.com/ps5-payload-dev/sdk/commit/ca939c8d983adfce23df9d58d803695452424e3b). Do not use the
+v0.50 release or older: payloads built with it stop without a message on firmware 14.23 and later. Version 1.1 was
+built with v0.50.
 
 ```
 make PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
 ```
 
-This writes a fix and a restore ELF for each title ID into `build/`.
+This writes a fix and a restore ELF for each title ID into `build/`. `make check-elf` checks that they can start on
+firmware 14.23 to 14.42.
 
 `make TITLES=PPSAxxxxx` builds the same payload for another title ID. That is untested: nothing here says
 another game needs this setting.
